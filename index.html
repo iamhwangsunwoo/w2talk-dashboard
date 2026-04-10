@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>여둘톡 종합 분석 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --coral: #E8735A;
+  --coral-light: #F2997F;
+  --coral-dark: #C4573F;
+  --charcoal: #2D2D2D;
+  --charcoal-light: #4A4A4A;
+  --cream: #FAF7F2;
+  --cream-dark: #F0EBE3;
+  --white: #FFFFFF;
+  --border: #E8E3DB;
+  --text-muted: #8A8580;
+  --success: #5B9A6F;
+  --warning: #D4A843;
+  --sidebar-w: 260px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--cream);
+  color: var(--charcoal);
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+.playfair { font-family: 'Playfair Display', serif; }
+
+/* ─── Sidebar ─── */
+.sidebar {
+  position: fixed; top: 0; left: 0;
+  width: var(--sidebar-w); height: 100vh;
+  background: var(--charcoal);
+  color: var(--white);
+  display: flex; flex-direction: column;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  padding: 32px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.sidebar-brand h1 {
+  font-size: 20px; font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.3;
+}
+
+.sidebar-brand p {
+  font-size: 11px; color: var(--coral-light);
+  margin-top: 6px; font-weight: 300;
+}
+
+.sidebar nav { flex: 1; padding: 16px 0; }
+
+.sidebar nav a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 24px;
+  color: rgba(255,255,255,.6);
+  text-decoration: none;
+  font-size: 13px; font-weight: 400;
+  transition: all .2s;
+  border-left: 3px solid transparent;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+  color: #fff;
+  background: rgba(255,255,255,.05);
+  border-left-color: var(--coral);
+}
+
+.sidebar nav a .nav-icon {
+  width: 18px; text-align: center; font-size: 14px;
+}
+
+.sidebar-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  font-size: 11px; color: rgba(255,255,255,.3);
+}
+
+/* ─── Mobile menu ─── */
+.mobile-header {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 56px; background: var(--charcoal);
+  color: #fff; z-index: 200;
+  align-items: center; justify-content: space-between;
+  padding: 0 16px;
+}
+
+.mobile-header h1 { font-size: 16px; font-weight: 700; }
+
+.hamburger {
+  background: none; border: none; color: #fff;
+  font-size: 24px; cursor: pointer; padding: 4px;
+}
+
+/* ─── Main ─── */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+}
+
+.main-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 40px 80px;
+}
+
+/* ─── Header ─── */
+.page-header {
+  margin-bottom: 48px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-header h2 {
+  font-size: 32px; font-weight: 900;
+  letter-spacing: -1px;
+  color: var(--charcoal);
+  margin-bottom: 8px;
+}
+
+.page-header .subtitle {
+  font-size: 14px; color: var(--text-muted); font-weight: 300;
+}
+
+.page-header .subtitle span {
+  display: inline-block;
+  margin-right: 20px;
+}
+
+.page-header .subtitle span::before {
+  content: ''; display: inline-block;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--coral);
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* ─── Section ─── */
+.section {
+  margin-bottom: 56px;
+  scroll-margin-top: 24px;
+}
+
+.section-title {
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--coral);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.section-title::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: var(--border);
+}
+
+/* ─── KPI Cards ─── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.kpi-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 24px 20px;
+  text-align: center;
+  border: 1px solid var(--border);
+  transition: box-shadow .2s;
+}
+
+.kpi-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+
+.kpi-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 900;
+  color: var(--coral);
+  line-height: 1.1;
+}
+
+.kpi-sub {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px; color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.kpi-label {
+  font-size: 12px; font-weight: 500;
+  color: var(--charcoal-light);
+  margin-top: 8px;
+}
+
+/* ─── Cards ─── */
+.card {
+  background: var(--white);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 32px;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--charcoal);
+}
+
+/* ─── Horizontal Bar Chart ─── */
+.h-bar-chart { width: 100%; }
+
+.h-bar-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 60px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.h-bar-label {
+  font-size: 13px; font-weight: 500;
+  text-align: right;
+}
+
+.h-bar-track {
+  height: 28px;
+  background: var(--cream);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.h-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--coral), var(--coral-light));
+  border-radius: 6px;
+  transition: width .8s ease;
+  min-width: 2px;
+}
+
+.h-bar-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px; font-weight: 700;
+  color: var(--charcoal);
+}
+
+/* ─── Stacked Bar Chart ─── */
+.stack-chart { overflow-x: auto; }
+
+.stack-chart-inner {
+  display: flex; gap: 12px;
+  align-items: flex-end;
+  min-height: 260px;
+  padding-bottom: 32px;
+  position: relative;
+}
+
+.stack-col {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center;
+  min-width: 80px;
+}
+
+.stack-bar-group {
+  display: flex; flex-direction: column-reverse;
+  width: 48px;
+  border-radius: 6px 6px 0 0;
+  overflow: hidden;
+}
+
+.stack-seg {
+  transition: height .6s ease;
+  position: relative;
+  cursor: default;
+}
+
+.stack-seg:hover { opacity: .85; }
+
+.stack-label {
+  font-size: 12px; font-weight: 500;
+  color: var(--charcoal-light);
+  margin-top: 10px;
+}
+
+.stack-total {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px; font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--charcoal);
+}
+
+.stack-legend {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  margin-top: 20px;
+}
+
+.stack-legend-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--charcoal-light);
+}
+
+.stack-legend-dot {
+  width: 12px; height: 12px; border-radius: 3px;
+}
+
+/* ─── Donut Chart (SVG) ─── */
+.donut-container {
+  display: flex; align-items: center; gap: 40px;
+  flex-wrap: wrap;
+}
+
+.donut-svg { width: 180px; height: 180px; }
+
+.donut-legend { flex: 1; min-width: 200px; }
+
+.donut-legend-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.donut-legend-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.donut-legend-val {
+  margin-left: auto;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+}
+
+/* ─── Two-col layout ─── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* ─── Table ─── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th {
+  text-align: left;
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+}
+
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--cream-dark);
+  vertical-align: top;
+}
+
+.data-table tbody tr:hover { background: var(--cream); }
+
+.data-table .ep-num {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700; color: var(--coral);
+  white-space: nowrap;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--cream-dark);
+  color: var(--charcoal-light);
+  margin: 1px 2px;
+}
+
+.tag-coral { background: rgba(232,115,90,.12); color: var(--coral-dark); }
+
+/* ─── Search Box ─── */
+.search-box {
+  display: flex; gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1; min-width: 200px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--white);
+  outline: none;
+  transition: border-color .2s;
+}
+
+.search-input:focus { border-color: var(--coral); }
+
+.filter-select {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--white);
+  cursor: pointer;
+  outline: none;
+}
+
+.filter-select:focus { border-color: var(--coral); }
+
+.result-count {
+  font-size: 12px; color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* ─── Strategy Cards ─── */
+.strategy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.strategy-card {
+  background: var(--white);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 20px;
+  transition: box-shadow .2s;
+}
+
+.strategy-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+
+.strategy-card h4 {
+  font-size: 14px; font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--charcoal);
+}
+
+.strategy-card p {
+  font-size: 12px; color: var(--charcoal-light);
+  line-height: 1.6;
+}
+
+.tier-label {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.tier-high { background: rgba(232,115,90,.15); color: var(--coral-dark); }
+.tier-mid { background: rgba(212,168,67,.15); color: #9A7D2E; }
+.tier-low { background: rgba(91,154,111,.15); color: #3D7A52; }
+
+/* ─── Timeline ─── */
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+
+.timeline-item {
+  background: var(--white);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 16px;
+  text-align: center;
+}
+
+.timeline-month {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px; font-weight: 700;
+  color: var(--coral);
+  margin-bottom: 6px;
+}
+
+.timeline-desc {
+  font-size: 11px; color: var(--charcoal-light);
+  line-height: 1.5;
+}
+
+/* ─── Opportunity Table ─── */
+.opp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.opp-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  border-bottom: 2px solid var(--border);
+}
+
+.opp-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--cream-dark);
+}
+
+.stars { color: var(--coral); letter-spacing: 2px; }
+
+/* ─── Rec Cards ─── */
+.rec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.rec-card {
+  background: var(--white);
+  border-radius: 10px;
+  border-left: 4px solid var(--coral);
+  padding: 20px 20px 20px 24px;
+}
+
+.rec-card .rec-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 900;
+  color: var(--coral);
+  line-height: 1;
+}
+
+.rec-card h4 {
+  font-size: 15px; font-weight: 700;
+  margin: 6px 0 8px;
+}
+
+.rec-card p {
+  font-size: 12px; color: var(--charcoal-light);
+  line-height: 1.6;
+}
+
+/* ─── Scrollable Table ─── */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ─── Avg Length Bar ─── */
+.avg-bar-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 50px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.avg-bar-label { font-size: 13px; font-weight: 500; text-align: right; }
+
+.avg-bar-track {
+  height: 24px;
+  background: var(--cream);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.avg-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--coral-dark), var(--coral));
+}
+
+.avg-bar-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px; font-weight: 700;
+}
+
+/* ─── Media Chart ─── */
+.media-bar-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 40px;
+  align-items: center; gap: 12px;
+  margin-bottom: 8px;
+}
+
+.media-bar-label { font-size: 13px; font-weight: 500; text-align: right; }
+
+.media-bar-track {
+  height: 24px; background: var(--cream);
+  border-radius: 6px; overflow: hidden;
+}
+
+.media-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--charcoal), var(--charcoal-light));
+}
+
+.media-bar-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px; font-weight: 700;
+}
+
+/* ─── Print ─── */
+@media print {
+  .sidebar, .mobile-header { display: none !important; }
+  .main { margin-left: 0 !important; }
+  .main-inner { padding: 20px !important; max-width: 100% !important; }
+  .card { break-inside: avoid; box-shadow: none !important; border: 1px solid #ddd !important; }
+  .kpi-grid { grid-template-columns: repeat(5, 1fr) !important; }
+  body { font-size: 12px; background: #fff; }
+  .section { break-inside: avoid; }
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 1024px) {
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .strategy-grid { grid-template-columns: repeat(2, 1fr); }
+  .timeline { grid-template-columns: repeat(3, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform .3s; }
+  .sidebar.open { transform: translateX(0); }
+  .mobile-header { display: flex; }
+  .main { margin-left: 0; }
+  .main-inner { padding: 72px 16px 60px; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .strategy-grid { grid-template-columns: 1fr; }
+  .timeline { grid-template-columns: repeat(2, 1fr); }
+  .page-header h2 { font-size: 24px; }
+  .h-bar-row { grid-template-columns: 80px 1fr 50px; }
+  .stack-chart-inner { min-height: 200px; }
+  .rec-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .timeline { grid-template-columns: 1fr; }
+  .donut-container { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile Header -->
+<div class="mobile-header">
+  <h1>여둘톡 대시보드</h1>
+  <button class="hamburger" onclick="toggleSidebar()" aria-label="메뉴">&#9776;</button>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <h1>여둘톡<br>분석 대시보드</h1>
+    <p>전략회의용 종합 리포트</p>
+  </div>
+  <nav>
+    <a href="#sec-kpi" class="active"><span class="nav-icon">&#9632;</span> 핵심 지표</a>
+    <a href="#sec-category"><span class="nav-icon">&#9632;</span> 카테고리 분포</a>
+    <a href="#sec-quarter"><span class="nav-icon">&#9632;</span> 분기별 추이</a>
+    <a href="#sec-length"><span class="nav-icon">&#9632;</span> 에피소드 길이</a>
+    <a href="#sec-guest"><span class="nav-icon">&#9632;</span> 게스트 분석</a>
+    <a href="#sec-works"><span class="nav-icon">&#9632;</span> 작품/도서 언급</a>
+    <a href="#sec-strategy"><span class="nav-icon">&#9632;</span> 콘텐츠 전략</a>
+    <a href="#sec-episodes"><span class="nav-icon">&#9632;</span> 에피소드 목록</a>
+  </nav>
+  <div class="sidebar-footer">
+    &copy; 2026 여둘톡 분석팀
+  </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main">
+<div class="main-inner">
+
+<!-- Header -->
+<header class="page-header" id="sec-header">
+  <h2>여둘톡 종합 분석 대시보드</h2>
+  <div class="subtitle">
+    <span>분석 기준일 2026-04-11</span>
+    <span>범위 EP.1 ~ 181 (181개)</span>
+    <span>기간 2022.04 ~ 2026.03</span>
+  </div>
+</header>
+
+<!-- ═══ 1. KPI Cards ═══ -->
+<section class="section" id="sec-kpi">
+  <div class="section-title">핵심 지표</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-value">181</div>
+      <div class="kpi-sub">episodes</div>
+      <div class="kpi-label">분석 에피소드</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">47</div>
+      <div class="kpi-sub">months</div>
+      <div class="kpi-label">방송 기간</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">14</div>
+      <div class="kpi-sub">7.7%</div>
+      <div class="kpi-label">게스트 출연</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">51</div>
+      <div class="kpi-sub">28.2%</div>
+      <div class="kpi-label">작품 언급</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">28</div>
+      <div class="kpi-sub">15.5%</div>
+      <div class="kpi-label">시리즈 에피소드</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 2. Category Distribution ═══ -->
+<section class="section" id="sec-category">
+  <div class="section-title">카테고리 분포</div>
+  <div class="card">
+    <div class="card-title">주제별 에피소드 분포 <span style="font-size:12px;color:var(--text-muted);font-weight:300;">(복수 태그 가능)</span></div>
+    <div class="h-bar-chart">
+      <div class="h-bar-row"><div class="h-bar-label">라이프스타일</div><div class="h-bar-track"><div class="h-bar-fill" style="width:100%"></div></div><div class="h-bar-value">68 <span style="font-size:11px;color:var(--text-muted)">37.6%</span></div></div>
+      <div class="h-bar-row"><div class="h-bar-label">문화/예술</div><div class="h-bar-track"><div class="h-bar-fill" style="width:61.8%"></div></div><div class="h-bar-value">42 <span style="font-size:11px;color:var(--text-muted)">23.2%</span></div></div>
+      <div class="h-bar-row"><div class="h-bar-label">자기계발</div><div class="h-bar-track"><div class="h-bar-fill" style="width:55.9%"></div></div><div class="h-bar-value">38 <span style="font-size:11px;color:var(--text-muted)">21.0%</span></div></div>
+      <div class="h-bar-row"><div class="h-bar-label">관계/소통</div><div class="h-bar-track"><div class="h-bar-fill" style="width:51.5%"></div></div><div class="h-bar-value">35 <span style="font-size:11px;color:var(--text-muted)">19.3%</span></div></div>
+      <div class="h-bar-row"><div class="h-bar-label">음식/요리</div><div class="h-bar-track"><div class="h-bar-fill" style="width:25%"></div></div><div class="h-bar-value">17 <span style="font-size:11px;color:var(--text-muted)">9.4%</span></div></div>
+      <div class="h-bar-row"><div class="h-bar-label">독서/문학</div><div class="h-bar-track"><div class="h-bar-fill" style="width:22.1%"></div></div><div class="h-bar-value">15 <span style="font-size:11px;color:var(--text-muted)">8.3%</span></div></div>
+      <div class="h-bar-row"><div class="h-bar-label">음악</div><div class="h-bar-track"><div class="h-bar-fill" style="width:17.6%"></div></div><div class="h-bar-value">12 <span style="font-size:11px;color:var(--text-muted)">6.6%</span></div></div>
+      <div class="h-bar-row"><div class="h-bar-label">시사/사회</div><div class="h-bar-track"><div class="h-bar-fill" style="width:17.6%"></div></div><div class="h-bar-value">12 <span style="font-size:11px;color:var(--text-muted)">6.6%</span></div></div>
+      <div class="h-bar-row"><div class="h-bar-label">건강/운동</div><div class="h-bar-track"><div class="h-bar-fill" style="width:16.2%"></div></div><div class="h-bar-value">11 <span style="font-size:11px;color:var(--text-muted)">6.1%</span></div></div>
+      <div class="h-bar-row"><div class="h-bar-label">기타</div><div class="h-bar-track"><div class="h-bar-fill" style="width:17.6%"></div></div><div class="h-bar-value">12 <span style="font-size:11px;color:var(--text-muted)">6.6%</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 3. Quarter Trend ═══ -->
+<section class="section" id="sec-quarter">
+  <div class="section-title">분기별 추이</div>
+  <div class="card">
+    <div class="card-title">카테고리별 분기 추이 (스택 바 차트)</div>
+    <div class="stack-chart">
+      <div class="stack-chart-inner" id="stackChart"></div>
+    </div>
+    <div class="stack-legend" id="stackLegend"></div>
+  </div>
+</section>
+
+<!-- ═══ 4. Episode Length ═══ -->
+<section class="section" id="sec-length">
+  <div class="section-title">에피소드 길이 분석</div>
+  <div class="two-col">
+    <!-- Donut: Duration Distribution -->
+    <div class="card">
+      <div class="card-title">길이 분포</div>
+      <div class="donut-container">
+        <svg class="donut-svg" viewBox="0 0 180 180" id="durationDonut"></svg>
+        <div class="donut-legend" id="durationLegend"></div>
+      </div>
+    </div>
+    <!-- Bar: Avg Length by Category -->
+    <div class="card">
+      <div class="card-title">카테고리별 평균 길이</div>
+      <div>
+        <div class="avg-bar-row"><div class="avg-bar-label">관계/소통</div><div class="avg-bar-track"><div class="avg-bar-fill" style="width:100%"></div></div><div class="avg-bar-val">108분</div></div>
+        <div class="avg-bar-row"><div class="avg-bar-label">음식/요리</div><div class="avg-bar-track"><div class="avg-bar-fill" style="width:94.4%"></div></div><div class="avg-bar-val">102분</div></div>
+        <div class="avg-bar-row"><div class="avg-bar-label">문화/예술</div><div class="avg-bar-track"><div class="avg-bar-fill" style="width:91.7%"></div></div><div class="avg-bar-val">99분</div></div>
+        <div class="avg-bar-row"><div class="avg-bar-label">라이프스타일</div><div class="avg-bar-track"><div class="avg-bar-fill" style="width:81.5%"></div></div><div class="avg-bar-val">88분</div></div>
+        <div class="avg-bar-row"><div class="avg-bar-label">자기계발</div><div class="avg-bar-track"><div class="avg-bar-fill" style="width:75.9%"></div></div><div class="avg-bar-val">82분</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 5. Guest Analysis ═══ -->
+<section class="section" id="sec-guest">
+  <div class="section-title">게스트 분석</div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">게스트 출연 현황</div>
+      <table class="data-table">
+        <thead><tr><th>게스트</th><th>출연 횟수</th><th>관련 에피소드</th></tr></thead>
+        <tbody>
+          <tr><td><strong>이옥선 작가</strong></td><td style="text-align:center"><span class="playfair" style="font-weight:700;color:var(--coral)">4</span>회</td><td>EP.13, 112, 122, 156</td></tr>
+          <tr><td>정서경 작가</td><td style="text-align:center"><span class="playfair" style="font-weight:700">1</span>회</td><td>EP.38</td></tr>
+          <tr><td>김혼비 작가</td><td style="text-align:center"><span class="playfair" style="font-weight:700">1</span>회</td><td>EP.55</td></tr>
+          <tr><td>백지혜 작가</td><td style="text-align:center"><span class="playfair" style="font-weight:700">1</span>회</td><td>EP.125</td></tr>
+          <tr><td>박정은 트레이너</td><td style="text-align:center"><span class="playfair" style="font-weight:700">1</span>회</td><td>EP.118</td></tr>
+          <tr><td>이연실 대표</td><td style="text-align:center"><span class="playfair" style="font-weight:700">1</span>회</td><td>EP.114</td></tr>
+          <tr><td>진선배</td><td style="text-align:center"><span class="playfair" style="font-weight:700">1</span>회</td><td>EP.164</td></tr>
+          <tr><td>김용임</td><td style="text-align:center"><span class="playfair" style="font-weight:700">1</span>회</td><td>EP.169</td></tr>
+          <tr><td>호프마당 사장님</td><td style="text-align:center"><span class="playfair" style="font-weight:700">1</span>회</td><td>EP.7</td></tr>
+          <tr><td style="color:var(--text-muted)">미공개 게스트</td><td style="text-align:center"><span class="playfair" style="font-weight:700">2</span>회</td><td>EP.104, 146</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">게스트 에피소드 비율</div>
+      <div class="donut-container">
+        <svg class="donut-svg" viewBox="0 0 180 180" id="guestDonut"></svg>
+        <div class="donut-legend" id="guestLegend"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 6. Works / Books ═══ -->
+<section class="section" id="sec-works">
+  <div class="section-title">작품/도서 언급</div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">매체별 분포</div>
+      <div>
+        <div class="media-bar-row"><div class="media-bar-label">넷플릭스</div><div class="media-bar-track"><div class="media-bar-fill" style="width:100%"></div></div><div class="media-bar-val">4</div></div>
+        <div class="media-bar-row"><div class="media-bar-label">한국도서</div><div class="media-bar-track"><div class="media-bar-fill" style="width:100%"></div></div><div class="media-bar-val">4</div></div>
+        <div class="media-bar-row"><div class="media-bar-label">영화</div><div class="media-bar-track"><div class="media-bar-fill" style="width:100%"></div></div><div class="media-bar-val">4</div></div>
+        <div class="media-bar-row"><div class="media-bar-label">다큐/전시</div><div class="media-bar-track"><div class="media-bar-fill" style="width:75%"></div></div><div class="media-bar-val">3</div></div>
+        <div class="media-bar-row"><div class="media-bar-label">해외도서</div><div class="media-bar-track"><div class="media-bar-fill" style="width:50%"></div></div><div class="media-bar-val">2</div></div>
+        <div class="media-bar-row"><div class="media-bar-label">연극</div><div class="media-bar-track"><div class="media-bar-fill" style="width:50%"></div></div><div class="media-bar-val">2</div></div>
+        <div class="media-bar-row"><div class="media-bar-label">음악</div><div class="media-bar-track"><div class="media-bar-fill" style="width:50%"></div></div><div class="media-bar-val">2</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">언급 작품 목록</div>
+      <div class="table-scroll" style="max-height:360px;overflow-y:auto;">
+        <table class="data-table">
+          <thead><tr><th>작품명</th><th>매체</th><th>EP</th></tr></thead>
+          <tbody>
+            <tr><td>흑백요리사</td><td><span class="tag">넷플릭스</span></td><td>EP.117</td></tr>
+            <tr><td>은중과 상연</td><td><span class="tag">넷플릭스</span></td><td>EP.162</td></tr>
+            <tr><td>케이팝 데몬 헌터스</td><td><span class="tag">넷플릭스</span></td><td>EP.153</td></tr>
+            <tr><td>흑백요리사2</td><td><span class="tag">넷플릭스</span></td><td>EP.176</td></tr>
+            <tr><td>여자 둘이 살고 있습니다</td><td><span class="tag">한국도서</span></td><td>EP.178</td></tr>
+            <tr><td>아무튼, 리코더</td><td><span class="tag">한국도서</span></td><td>EP.148</td></tr>
+            <tr><td>즐거운 어른</td><td><span class="tag">한국도서</span></td><td>EP.112</td></tr>
+            <tr><td>풍미 마스터 클래스</td><td><span class="tag">한국도서</span></td><td>EP.125</td></tr>
+            <tr><td>위키드</td><td><span class="tag">영화</span></td><td>EP.170</td></tr>
+            <tr><td>콘클라베</td><td><span class="tag">영화</span></td><td>EP.139</td></tr>
+            <tr><td>오즈의 마법사</td><td><span class="tag">영화</span></td><td>EP.170</td></tr>
+            <tr><td>하와이 딜리버리</td><td><span class="tag">영화</span></td><td>EP.152</td></tr>
+            <tr><td>힐마 아프 클린트 전시</td><td><span class="tag">전시</span></td><td>EP.159</td></tr>
+            <tr><td>저스트 메이크업</td><td><span class="tag">다큐</span></td><td>EP.167</td></tr>
+            <tr><td>한강 작품들</td><td><span class="tag">문학</span></td><td>EP.119</td></tr>
+            <tr><td>나의 눈부신 친구</td><td><span class="tag">해외도서</span></td><td>EP.134</td></tr>
+            <tr><td>어른 김장하</td><td><span class="tag">한국도서</span></td><td>EP.147</td></tr>
+            <tr><td>운동을 너무 진지하게 생각하지</td><td><span class="tag">한국도서</span></td><td>EP.118</td></tr>
+            <tr><td>햄릿</td><td><span class="tag">연극</span></td><td>EP.120</td></tr>
+            <tr><td>맥베스</td><td><span class="tag">연극</span></td><td>EP.120</td></tr>
+            <tr><td>부커상 수상자가 산다 외</td><td><span class="tag">해외도서</span></td><td>EP.116</td></tr>
+            <tr style="border-top:2px solid var(--border)"><td colspan="3" style="font-size:11px;color:var(--text-muted);padding:8px 0 4px">── EP.1~101 ──</td></tr>
+            <tr><td>이상한 변호사 우영우</td><td><span class="tag">드라마</span></td><td>EP.21</td></tr>
+            <tr><td>더 글로리</td><td><span class="tag">넷플릭스</span></td><td>EP.50</td></tr>
+            <tr><td>더 크라운</td><td><span class="tag">넷플릭스</span></td><td>EP.25</td></tr>
+            <tr><td>파묘</td><td><span class="tag">영화</span></td><td>EP.88</td></tr>
+            <tr><td>듄</td><td><span class="tag">영화</span></td><td>EP.89</td></tr>
+            <tr><td>타르</td><td><span class="tag">영화</span></td><td>EP.49</td></tr>
+            <tr><td>슬램덩크</td><td><span class="tag">영화</span></td><td>EP.42</td></tr>
+            <tr><td>에브리씽 에브리웨어</td><td><span class="tag">영화</span></td><td>EP.31</td></tr>
+            <tr><td>작은 아씨들</td><td><span class="tag">드라마</span></td><td>EP.28</td></tr>
+            <tr><td>브러쉬 업 라이프</td><td><span class="tag">드라마</span></td><td>EP.63</td></tr>
+            <tr><td>포커 페이스</td><td><span class="tag">드라마</span></td><td>EP.66</td></tr>
+            <tr><td>피지컬 100</td><td><span class="tag">예능</span></td><td>EP.45</td></tr>
+            <tr><td>나는 솔로</td><td><span class="tag">예능</span></td><td>EP.73</td></tr>
+            <tr><td>스트릿 우먼 파이터</td><td><span class="tag">예능</span></td><td>EP.76</td></tr>
+            <tr><td>사상검증구역</td><td><span class="tag">예능</span></td><td>EP.91</td></tr>
+            <tr><td>최선을 다하면 죽는다</td><td><span class="tag">한국도서</span></td><td>EP.55</td></tr>
+            <tr><td>빅토리 노트</td><td><span class="tag">한국도서</span></td><td>EP.13</td></tr>
+            <tr><td>퀸즐랜드 자매로드</td><td><span class="tag">한국도서</span></td><td>EP.9</td></tr>
+            <tr><td>H마트에서 울다</td><td><span class="tag">해외도서</span></td><td>EP.5</td></tr>
+            <tr><td>괴물 (고레에다)</td><td><span class="tag">영화</span></td><td>EP.83</td></tr>
+            <tr><td>캐롤</td><td><span class="tag">영화</span></td><td>EP.74</td></tr>
+            <tr><td>레베카</td><td><span class="tag">소설/영화</span></td><td>EP.67</td></tr>
+            <tr><td>메이의 새빨간 비밀</td><td><span class="tag">애니메이션</span></td><td>EP.12</td></tr>
+            <tr><td>사이렌: 불의 섬</td><td><span class="tag">드라마</span></td><td>EP.56</td></tr>
+            <tr><td>수라</td><td><span class="tag">다큐</span></td><td>EP.64</td></tr>
+            <tr><td>썸머 오브 소울</td><td><span class="tag">다큐</span></td><td>EP.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 7. Content Strategy ═══ -->
+<section class="section" id="sec-strategy">
+  <div class="section-title">콘텐츠 전략</div>
+
+  <!-- Portfolio Map -->
+  <div class="card">
+    <div class="card-title">콘텐츠 포트폴리오 맵</div>
+    <div class="strategy-grid">
+      <div class="strategy-card">
+        <div class="tier-label tier-high">많이 다룸 (15+)</div>
+        <p>라이프스타일(68), 문화/예술(42), 자기계발(38), 관계/소통(35), 음식/요리(17), 독서/문학(15)</p>
+      </div>
+      <div class="strategy-card">
+        <div class="tier-label tier-mid">적절히 다룸 (10~14)</div>
+        <p>음악(12), 시사/사회(12), 건강/운동(11), 기타(12)</p>
+      </div>
+      <div class="strategy-card">
+        <div class="tier-label tier-low">미개척 (0)</div>
+        <p>여행, 경제/재테크, 반려동물, 디지털/테크, 패션, 육아/가족</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seasonal Pattern -->
+  <div class="card">
+    <div class="card-title">계절별 콘텐츠 패턴</div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-month">1~2월</div>
+        <div class="timeline-desc">자기계발<br>목표 설정</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-month">3~4월</div>
+        <div class="timeline-desc">새출발<br>정리 / 도전</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-month">5~6월</div>
+        <div class="timeline-desc">공개방송(주년)<br>가벼운 일상</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-month">7~8월</div>
+        <div class="timeline-desc">음식 / 건강<br>고민사연</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-month">9~10월</div>
+        <div class="timeline-desc">문화 / 예술<br>명절</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-month">11~12월</div>
+        <div class="timeline-desc">연말 회고<br>시사 / 화제작</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Growth Opportunities -->
+  <div class="card">
+    <div class="card-title">성장 기회 (미개척 주제)</div>
+    <table class="opp-table">
+      <thead><tr><th>주제</th><th>연결점</th><th>잠재력</th></tr></thead>
+      <tbody>
+        <tr><td><strong>여행/장소</strong></td><td>EP.150 망원동, EP.126 도쿄</td><td class="stars">&#9733;&#9733;&#9733;</td></tr>
+        <tr><td><strong>경제/돈</strong></td><td>EP.152 노후 계획</td><td class="stars">&#9733;&#9733;&#9733;</td></tr>
+        <tr><td><strong>계절/절기</strong></td><td>EP.163 비, EP.169 김장</td><td class="stars">&#9733;&#9733;&#9733;</td></tr>
+        <tr><td><strong>반려동물</strong></td><td>일상 토크 인기 주제</td><td class="stars">&#9733;&#9733;</td></tr>
+        <tr><td><strong>디지털/테크</strong></td><td>EP.142 몰입</td><td class="stars">&#9733;&#9733;</td></tr>
+        <tr><td><strong>패션/스타일</strong></td><td>EP.141 가방, EP.167 메이크업</td><td class="stars">&#9733;&#9733;</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Recommendation Cards -->
+  <div class="card">
+    <div class="card-title">강화 추천 Top 5</div>
+    <div class="rec-grid">
+      <div class="rec-card">
+        <div class="rec-num">01</div>
+        <h4>고민사연 시리즈</h4>
+        <p>10탄 지속 중, 최장 러닝타임(2:35), 이옥선 작가 고정 게스트. 청취자 참여 극대화 포맷.</p>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">02</div>
+        <h4>음식/요리 특집</h4>
+        <p>평균 102분의 높은 몰입도. 구체적 소재 풍부. 계절별 최소 1회 편성 권장.</p>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">03</div>
+        <h4>화제 콘텐츠 리뷰</h4>
+        <p>넷플릭스 / 영화 리뷰. 개봉 시점 빠른 반응이 핵심. 시의성 높은 주제.</p>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">04</div>
+        <h4>독도로독 (독서클럽)</h4>
+        <p>2026년 신설. 독서/문학 급증의 원인. 분기 1회 편성으로 커뮤니티 형성.</p>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">05</div>
+        <h4>진행자 도전기</h4>
+        <p>EP.144 탁구, EP.160 오케스트라. 개인 서사 기반 차별화 콘텐츠.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 8. Episode List ═══ -->
+<section class="section" id="sec-episodes">
+  <div class="section-title">전체 에피소드 목록</div>
+  <div class="card">
+    <div class="search-box">
+      <input type="text" class="search-input" id="searchInput" placeholder="제목, 주제, 게스트 등으로 검색...">
+      <select class="filter-select" id="categoryFilter">
+        <option value="">전체 카테고리</option>
+        <option value="라이프스타일">라이프스타일</option>
+        <option value="자기계발">자기계발</option>
+        <option value="관계/소통">관계/소통</option>
+        <option value="문화/예술">문화/예술</option>
+        <option value="음식/요리">음식/요리</option>
+        <option value="시사/사회">시사/사회</option>
+        <option value="독서/문학">독서/문학</option>
+        <option value="음악">음악</option>
+        <option value="건강/운동">건강/운동</option>
+        <option value="기타">기타</option>
+      </select>
+    </div>
+    <div class="result-count" id="resultCount">181개 에피소드</div>
+    <div class="table-scroll">
+      <table class="data-table" id="epTable">
+        <thead>
+          <tr>
+            <th style="width:70px">EP</th>
+            <th>제목</th>
+            <th style="width:100px">날짜</th>
+            <th style="width:90px">카테고리</th>
+            <th>주제 요약</th>
+            <th>작품/도서</th>
+            <th>게스트</th>
+          </tr>
+        </thead>
+        <tbody id="epBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</div><!-- .main-inner -->
+</div><!-- .main -->
+
+<script>
+// ─── Data ───
+const episodes = [
+  {ep:"EP.181",title:"인생 비빔밥을 찾아서",date:"2026-03-02",cat:"음식/요리",summary:"초봄 채소와 비빔밥의 포용적 미덕",work:"",guest:""},
+  {ep:"EP.180",title:"콧노래 부르며 화장실 청소하기",date:"2026-02-23",cat:"라이프스타일",summary:"김하나의 화장실 청소 노하우",work:"",guest:""},
+  {ep:"EP.179",title:"'건강'이라는 환상",date:"2026-02-16",cat:"건강/운동",summary:"완벽한 건강 대신 몸과 함께 살기",work:"",guest:""},
+  {ep:"EP.178",title:"[여둘살] 온라인 북토크",date:"2026-02-09",cat:"독서/문학",summary:"영어판 출간 기념",work:"여자 둘이 살고 있습니다",guest:""},
+  {ep:"특별",title:"여자 혼자 토크해봤습니다",date:"2026-02-02",cat:"기타",summary:"황선우 단독 공지",work:"",guest:""},
+  {ep:"EP.177",title:"함께 책을 읽는다는 것",date:"2026-01-26",cat:"독서/문학",summary:"독도로독 첫 모임",work:"",guest:""},
+  {ep:"EP.176",title:"생각하는 묵고재비",date:"2026-01-19",cat:"음식/요리",summary:"음식의 의미 + 흑백요리사2",work:"흑백요리사2",guest:""},
+  {ep:"EP.175",title:"정신 차려! 나약한 현대인들아",date:"2026-01-12",cat:"라이프스타일",summary:"문명 속 잃어가는 해결 능력",work:"",guest:""},
+  {ep:"EP.174",title:"톡토로 독서클럽 독도로독의 탄생",date:"2026-01-05",cat:"독서/문학",summary:"독도로독 출범",work:"",guest:""},
+  {ep:"EP.173",title:"초심자를 위한 여둘톡 가이드",date:"2025-12-29",cat:"기타",summary:"세계관 총정리 + 유튜브 진출",work:"",guest:""},
+  {ep:"EP.172",title:"올해의 웃음, 올해의 눈물",date:"2025-12-22",cat:"라이프스타일",summary:"2025년 연말 회고",work:"",guest:""},
+  {ep:"EP.171",title:"크리스마스 선물",date:"2025-12-15",cat:"음악",summary:"서사음의 캐롤 연주",work:"",guest:""},
+  {ep:"EP.170",title:"[위키드]",date:"2025-12-08",cat:"문화/예술",summary:"영화 위키드 감상",work:"위키드, 오즈의 마법사",guest:""},
+  {ep:"EP.169",title:"김장 특집",date:"2025-12-01",cat:"음식/요리",summary:"3대 가족 김장 현장",work:"",guest:"김용임"},
+  {ep:"EP.168",title:"나의 수험생 시절",date:"2025-11-17",cat:"자기계발",summary:"수험생 시절 회상",work:"",guest:""},
+  {ep:"EP.167",title:"저스트 메이크업",date:"2025-11-10",cat:"문화/예술",summary:"메이크업의 예술적 가치",work:"저스트 메이크업",guest:""},
+  {ep:"EP.166",title:"루틴이고 뭐고 다 무너졌을 때",date:"2025-11-03",cat:"라이프스타일",summary:"바쁠 때 삶 정돈",work:"",guest:""},
+  {ep:"EP.165",title:"스몰토크 나누는 법",date:"2025-10-27",cat:"관계/소통",summary:"대화의 기술",work:"",guest:""},
+  {ep:"EP.164",title:"가을 산책의 멋과 맛",date:"2025-10-20",cat:"라이프스타일",summary:"가을 산책 + 제철 음식",work:"",guest:"진선배"},
+  {ep:"EP.163",title:"비 오는 날 좋아해?",date:"2025-10-13",cat:"라이프스타일",summary:"비의 감각과 기억",work:"",guest:""},
+  {ep:"EP.162",title:"[은중과 상연]",date:"2025-10-06",cat:"문화/예술",summary:"넷플릭스 우정 시리즈",work:"은중과 상연",guest:""},
+  {ep:"EP.161",title:"완벽한 소풍의 조건",date:"2025-09-29",cat:"라이프스타일",summary:"가을 소풍 준비",work:"",guest:""},
+  {ep:"EP.160",title:"황피리, 오케스트라에 들어가다",date:"2025-09-22",cat:"음악",summary:"오케스트라 도전",work:"",guest:""},
+  {ep:"EP.159",title:"힐마 아프 클린트",date:"2025-09-15",cat:"문화/예술",summary:"여성 추상화가 전시",work:"힐마 아프 클린트 전시",guest:""},
+  {ep:"EP.158",title:"옥선에게 물어봐 10탄",date:"2025-09-08",cat:"관계/소통",summary:"최장 에피소드 고민 특별편",work:"",guest:""},
+  {ep:"EP.157",title:"지구를 위한 한 가지",date:"2025-09-01",cat:"시사/사회",summary:"기후위기 실천",work:"",guest:""},
+  {ep:"EP.156",title:"옥선에게 물어봐 9탄",date:"2025-08-25",cat:"관계/소통",summary:"이옥선 작가와 고민 상담",work:"",guest:"이옥선 작가"},
+  {ep:"EP.155",title:"재미라는 불가사의한 동력",date:"2025-08-18",cat:"자기계발",summary:"'재미'의 힘",work:"",guest:""},
+  {ep:"EP.154",title:"말을 잘한다는 건 뭘까?",date:"2025-08-11",cat:"관계/소통",summary:"말하기 방식 탐구",work:"",guest:""},
+  {ep:"EP.153",title:"K팝 데몬 헌터스",date:"2025-08-04",cat:"문화/예술",summary:"넷플릭스 애니메이션",work:"케이팝 데몬 헌터스",guest:""},
+  {ep:"EP.152",title:"하와이 딜리버리",date:"2025-07-28",cat:"음악",summary:"노후 계획 + 915곡 플리",work:"하와이 딜리버리",guest:""},
+  {ep:"EP.151",title:"풍요로운 정신 세계를 위하여",date:"2025-07-21",cat:"자기계발",summary:"내면의 고요",work:"",guest:""},
+  {ep:"EP.150",title:"10년차 망원동 리스트",date:"2025-07-14",cat:"음식/요리",summary:"망원동 단골 가게",work:"",guest:""},
+  {ep:"EP.149",title:"아이스크림 특집",date:"2025-07-07",cat:"음식/요리",summary:"아이스크림 탐구",work:"",guest:""},
+  {ep:"EP.148",title:"아무튼, 리코더",date:"2025-06-30",cat:"독서/문학",summary:"황선우 저서 출간",work:"아무튼, 리코더",guest:""},
+  {ep:"EP.147",title:"어떻게 살 것인가",date:"2025-05-05",cat:"시사/사회",summary:"삶의 가치",work:"어른 김장하",guest:""},
+  {ep:"EP.146",title:"제3회 톡토로투게더",date:"2025-04-28",cat:"기타",summary:"3주년 공개방송",work:"",guest:"깜짝 게스트"},
+  {ep:"EP.145",title:"미래로 가는 대청소",date:"2025-04-21",cat:"라이프스타일",summary:"정리법",work:"",guest:""},
+  {ep:"EP.144",title:"김탁구, 탁구 대회",date:"2025-04-14",cat:"건강/운동",summary:"탁구 대회 도전",work:"",guest:""},
+  {ep:"EP.143",title:"대한민국은 민주공화국이다",date:"2025-04-07",cat:"시사/사회",summary:"파면 선고 후 돌아보기",work:"",guest:""},
+  {ep:"EP.142",title:"몰입의 즐거움",date:"2025-03-31",cat:"자기계발",summary:"디지털 시대 몰입",work:"",guest:""},
+  {ep:"EP.141",title:"왓츠 인 마이 백",date:"2025-03-24",cat:"라이프스타일",summary:"소지품 공개",work:"",guest:""},
+  {ep:"EP.140",title:"아무것도 하기 싫을 때",date:"2025-03-17",cat:"라이프스타일",summary:"무기력 회복",work:"",guest:""},
+  {ep:"EP.139",title:"영화 [콘클라베]",date:"2025-03-10",cat:"문화/예술",summary:"교황 선거 영화",work:"콘클라베",guest:""},
+  {ep:"EP.138",title:"모두에게 처음이 있다",date:"2025-03-03",cat:"자기계발",summary:"새 출발",work:"",guest:""},
+  {ep:"EP.137",title:"인류애 급속 충전",date:"2025-02-24",cat:"관계/소통",summary:"서로 돕는 사람들",work:"",guest:""},
+  {ep:"EP.136",title:"시간의 감각",date:"2025-02-17",cat:"자기계발",summary:"시간 관리",work:"",guest:""},
+  {ep:"EP.135",title:"일상의 루틴과 기록",date:"2025-02-10",cat:"라이프스타일",summary:"생활 규칙과 기록",work:"",guest:""},
+  {ep:"EP.134",title:"나폴리 4부작",date:"2025-02-03",cat:"독서/문학",summary:"여성 우정 서사",work:"나의 눈부신 친구",guest:""},
+  {ep:"EP.133",title:"과자 특집",date:"2025-01-28",cat:"음식/요리",summary:"과자 취향 토론",work:"",guest:""},
+  {ep:"EP.132",title:"여자의 자격",date:"2025-01-20",cat:"자기계발",summary:"여성 자기검열",work:"",guest:""},
+  {ep:"EP.131",title:"기세는 실전이야",date:"2025-01-13",cat:"자기계발",summary:"기세 실전 경험",work:"",guest:""},
+  {ep:"EP.130",title:"인생은 기세다",date:"2025-01-06",cat:"자기계발",summary:"새해 기세",work:"",guest:""},
+  {ep:"EP.129",title:"혼란 속 새해",date:"2024-12-30",cat:"시사/사회",summary:"일상과 연대",work:"",guest:""},
+  {ep:"EP.128",title:"올해의 여성들",date:"2024-12-23",cat:"시사/사회",summary:"2024 여성 결산",work:"",guest:""},
+  {ep:"EP.127",title:"탄핵과 정신 건강",date:"2024-12-16",cat:"시사/사회",summary:"탄핵 후 정신건강",work:"",guest:""},
+  {ep:"EP.126",title:"도쿄 출장 + 탄핵 집회",date:"2024-12-09",cat:"시사/사회",summary:"비상계엄 후기",work:"",guest:""},
+  {ep:"EP.125",title:"백지혜 작가 인터뷰",date:"2024-12-01",cat:"음식/요리",summary:"제철 요리법",work:"풍미 마스터 클래스",guest:"백지혜"},
+  {ep:"EP.124",title:"영업의 기술",date:"2024-11-18",cat:"관계/소통",summary:"추천의 기술",work:"",guest:""},
+  {ep:"EP.123",title:"10대 20대 30대",date:"2024-11-11",cat:"라이프스타일",summary:"성장 스토리",work:"",guest:""},
+  {ep:"EP.122",title:"이옥선에게 물어봐 8탄",date:"2024-11-04",cat:"관계/소통",summary:"고민 상담",work:"",guest:"이옥선 작가"},
+  {ep:"EP.121",title:"티켓팅 비법",date:"2024-10-28",cat:"라이프스타일",summary:"티켓팅 비결",work:"",guest:""},
+  {ep:"EP.120",title:"햄릿과 맥베스",date:"2024-10-21",cat:"문화/예술",summary:"셰익스피어",work:"햄릿, 맥베스",guest:""},
+  {ep:"EP.119",title:"한강 노벨문학상",date:"2024-10-14",cat:"독서/문학",summary:"한강 문학",work:"한강 작품들",guest:""},
+  {ep:"EP.118",title:"박정은 트레이너",date:"2024-10-07",cat:"건강/운동",summary:"운동 조언",work:"운동을 너무 진지하게 생각하지",guest:"박정은"},
+  {ep:"EP.117",title:"흑백요리사",date:"2024-09-30",cat:"음식/요리",summary:"요리 경연",work:"흑백요리사",guest:""},
+  {ep:"EP.116",title:"서울 상경기",date:"2024-09-23",cat:"라이프스타일",summary:"상경 성장",work:"부커상 수상자가 산다 외",guest:""},
+  {ep:"EP.115",title:"추석 소원",date:"2024-09-16",cat:"라이프스타일",summary:"소원의 힘",work:"",guest:""},
+  {ep:"EP.114",title:"이연실 대표",date:"2024-09-09",cat:"자기계발",summary:"나댐 원동력",work:"",guest:"이연실 대표"},
+  {ep:"EP.113",title:"레드벨벳 10주년",date:"2024-09-02",cat:"음악",summary:"레드벨벳 행보",work:"",guest:""},
+  {ep:"EP.112",title:"이옥선 작가",date:"2024-08-26",cat:"독서/문학",summary:"골든 에이지",work:"즐거운 어른",guest:"이옥선 작가"},
+  {ep:"EP.111",title:"고민사연 7탄",date:"2024-08-19",cat:"관계/소통",summary:"위로와 회복",work:"",guest:""},
+  {ep:"EP.110",title:"노화자랑",date:"2024-08-12",cat:"건강/운동",summary:"노화 수용",work:"",guest:""},
+  {ep:"EP.109",title:"올림픽 명장면",date:"2024-08-05",cat:"시사/사회",summary:"파리 올림픽",work:"",guest:""},
+  {ep:"EP.108",title:"웃겼던 썰",date:"2024-07-29",cat:"라이프스타일",summary:"여름 에피소드",work:"",guest:""},
+  {ep:"EP.107",title:"망원동 + 한강",date:"2024-07-22",cat:"라이프스타일",summary:"한강 즐기기",work:"",guest:""},
+  {ep:"EP.106",title:"과거의 나에게 사과",date:"2024-07-15",cat:"자기계발",summary:"자기 용서",work:"",guest:""},
+  {ep:"EP.105",title:"소설 추천 파티",date:"2024-07-08",cat:"독서/문학",summary:"소설 추천",work:"",guest:""},
+  {ep:"EP.104",title:"고민사연 6탄",date:"2024-07-01",cat:"관계/소통",summary:"고민 상담",work:"",guest:"깜짝 게스트"},
+  {ep:"EP.103",title:"잠을 못 자는 밤",date:"2024-06-24",cat:"건강/운동",summary:"불면증",work:"",guest:""},
+  {ep:"EP.102",title:"제2회 톡토로투게더",date:"2024-06-17",cat:"기타",summary:"2주년 공개방송",work:"",guest:""},
+  {ep:"EP.101",title:"세상에 멋진 여자가 참 많다",date:"2024-06-10",cat:"문화/예술",summary:"멋진 여성들 응원",work:"",guest:""},
+  {ep:"EP.100",title:"100회 잔치 라이브",date:"2024-06-03",cat:"기타",summary:"100회 공개방송",work:"",guest:""},
+  {ep:"EP.99",title:"제철을 제대로 누려보자",date:"2024-05-27",cat:"음식/요리",summary:"제철 음식의 즐거움",work:"",guest:""},
+  {ep:"EP.98",title:"아, 냉면 먹고 싶다",date:"2024-05-20",cat:"음식/요리",summary:"냉면·막국수·밀면 탐험",work:"",guest:""},
+  {ep:"EP.97",title:"고민사연 6.5탄",date:"2024-05-13",cat:"관계/소통",summary:"직장·모드전환 고민",work:"",guest:""},
+  {ep:"EP.96",title:"고민사연 6탄 - 인간관계",date:"2024-05-06",cat:"관계/소통",summary:"인간관계 고민",work:"",guest:""},
+  {ep:"EP.95",title:"너 요새 운동하니?",date:"2024-03-11",cat:"건강/운동",summary:"운동 습관",work:"",guest:""},
+  {ep:"EP.94",title:"제2회 톡토로투게더 - 어른의 성장",date:"2024-03-04",cat:"기타",summary:"팬미팅",work:"",guest:""},
+  {ep:"EP.93",title:"제주 생태 탐방 - 베케",date:"2024-04-22",cat:"라이프스타일",summary:"제주 정원 탐방",work:"",guest:"조경가"},
+  {ep:"EP.92",title:"시간관리가 어려운 사람의 시간관리법",date:"2024-04-15",cat:"자기계발",summary:"시간관리 비결",work:"",guest:""},
+  {ep:"EP.91",title:"총선 특집 [사상검증구역]",date:"2024-04-01",cat:"시사/사회",summary:"정치와 민주주의",work:"사상검증구역",guest:""},
+  {ep:"EP.90",title:"나만의 맛집 감별법",date:"2024-03-25",cat:"음식/요리",summary:"맛집 감별 노하우",work:"",guest:""},
+  {ep:"EP.89",title:"[듄]이라는 세계",date:"2024-03-18",cat:"문화/예술",summary:"영화 듄 탐구",work:"듄",guest:""},
+  {ep:"EP.88",title:"[파묘]와 무서운 이야기",date:"2024-03-11",cat:"문화/예술",summary:"영화 파묘 + 공포 사연",work:"파묘",guest:""},
+  {ep:"EP.87",title:"개학식과 방학 결산",date:"2024-03-04",cat:"기타",summary:"휴방 후 복귀",work:"",guest:""},
+  {ep:"EP.86",title:"톡토로들의 나대는 솜씨",date:"2024-01-08",cat:"관계/소통",summary:"나댐 사연 특집",work:"",guest:""},
+  {ep:"EP.85",title:"나대라!",date:"2024-01-01",cat:"자기계발",summary:"새해 나댐 선언",work:"",guest:""},
+  {ep:"EP.84",title:"기분 전환의 기술",date:"2023-12-25",cat:"자기계발",summary:"기분 전환법",work:"",guest:""},
+  {ep:"EP.83",title:"올해의 영화 [괴물]",date:"2023-12-18",cat:"문화/예술",summary:"고레에다 영화",work:"괴물",guest:""},
+  {ep:"EP.82",title:"우리에게 온기를 주는 음악",date:"2023-12-11",cat:"음악",summary:"겨울 음악",work:"",guest:""},
+  {ep:"EP.81",title:"변화하는 세상에 적응하는 법",date:"2023-12-04",cat:"자기계발",summary:"변화와 적응",work:"",guest:""},
+  {ep:"EP.80",title:"겨울 옷입기",date:"2023-11-27",cat:"라이프스타일",summary:"겨울 패션",work:"",guest:""},
+  {ep:"EP.79",title:"현대 언어 생활 탐구",date:"2023-11-20",cat:"관계/소통",summary:"언어 변화",work:"",guest:""},
+  {ep:"EP.78",title:"여둘 실수 열전",date:"2023-11-13",cat:"라이프스타일",summary:"실수 에피소드",work:"",guest:""},
+  {ep:"EP.77",title:"고민사연 5탄 - 회사 생활",date:"2023-11-06",cat:"관계/소통",summary:"회사 고민",work:"",guest:""},
+  {ep:"EP.76",title:"스우파로 배우는 팀워크",date:"2023-10-30",cat:"문화/예술",summary:"스우파와 팀워크",work:"스트릿 우먼 파이터",guest:""},
+  {ep:"EP.75",title:"인생의 BGM",date:"2023-10-23",cat:"음악",summary:"인생 노래",work:"",guest:""},
+  {ep:"EP.74",title:"[여둘 고전 클럽] 캐롤",date:"2023-10-16",cat:"문화/예술",summary:"영화 캐롤",work:"캐롤",guest:""},
+  {ep:"EP.73",title:"[나는 솔로]에서 배우는 인간관계",date:"2023-10-09",cat:"관계/소통",summary:"인간관계 원리",work:"나는 솔로",guest:""},
+  {ep:"EP.72",title:"추석 특집 - 가족은 움직이는 거야",date:"2023-10-02",cat:"라이프스타일",summary:"다양한 가족",work:"",guest:""},
+  {ep:"EP.71",title:"고양이와 살면서 배운 것들",date:"2023-09-25",cat:"라이프스타일",summary:"반려묘 17년",work:"",guest:""},
+  {ep:"EP.70",title:"톡춘문예! 나의 운동 이야기",date:"2023-09-18",cat:"건강/운동",summary:"운동 글 공모",work:"",guest:""},
+  {ep:"EP.69",title:"글쓰기를 잘하고 싶은데요",date:"2023-09-11",cat:"자기계발",summary:"글쓰기 조언",work:"",guest:""},
+  {ep:"EP.68",title:"살림의 잔기술",date:"2023-09-04",cat:"라이프스타일",summary:"가사 노하우",work:"",guest:""},
+  {ep:"EP.67",title:"[여둘 고전 클럽] 레베카",date:"2023-08-28",cat:"문화/예술",summary:"레베카 감상",work:"레베카",guest:""},
+  {ep:"EP.66",title:"드라마 [포커 페이스]",date:"2023-08-21",cat:"문화/예술",summary:"추리 드라마",work:"포커 페이스",guest:""},
+  {ep:"EP.65",title:"대방출! 부산 사용법",date:"2023-08-14",cat:"라이프스타일",summary:"부산 로컬 팁",work:"",guest:""},
+  {ep:"EP.64",title:"자연 관찰을 시작해 봅시다",date:"2023-08-07",cat:"라이프스타일",summary:"다큐 수라 + 자연",work:"수라",guest:""},
+  {ep:"EP.63",title:"일드 [브러쉬 업 라이프]",date:"2023-07-31",cat:"문화/예술",summary:"일드 추천",work:"브러쉬 업 라이프",guest:""},
+  {ep:"EP.62",title:"우쥬 라이크 썸띵 투 드링크?",date:"2023-07-24",cat:"음식/요리",summary:"와인·차·위스키",work:"",guest:""},
+  {ep:"EP.61",title:"좋은 어른이 될 수 있을까?",date:"2023-07-17",cat:"자기계발",summary:"좋은 어른 탐구",work:"",guest:""},
+  {ep:"EP.60",title:"엔니오 모리코네",date:"2023-07-10",cat:"음악",summary:"불멸의 영화음악",work:"",guest:""},
+  {ep:"EP.59",title:"고민사연 4탄",date:"2023-07-03",cat:"관계/소통",summary:"위로와 격려",work:"",guest:""},
+  {ep:"EP.58",title:"경주 여행",date:"2023-06-26",cat:"라이프스타일",summary:"경주 여행기",work:"",guest:""},
+  {ep:"EP.57",title:"휴식의 기술",date:"2023-06-19",cat:"자기계발",summary:"휴식과 균형",work:"",guest:""},
+  {ep:"EP.56",title:"사이렌: 불의 섬",date:"2023-06-12",cat:"문화/예술",summary:"여성서사 드라마",work:"사이렌: 불의 섬",guest:""},
+  {ep:"EP.55",title:"최선을 다하면 죽는다 (feat. 김혼비)",date:"2023-06-05",cat:"독서/문학",summary:"웃음 있는 삶",work:"최선을 다하면 죽는다",guest:"김혼비"},
+  {ep:"EP.54",title:"습관이란 게 무서운 거더군",date:"2023-04-10",cat:"자기계발",summary:"습관의 힘",work:"",guest:""},
+  {ep:"EP.53",title:"여둘톡 1주년 공개방송",date:"2023-04-05",cat:"기타",summary:"스포티파이 협업",work:"",guest:""},
+  {ep:"EP.52",title:"봄 한담",date:"2023-03-29",cat:"라이프스타일",summary:"봄 일상",work:"",guest:""},
+  {ep:"EP.51",title:"불안을 다스리는 법",date:"2023-03-22",cat:"자기계발",summary:"불안 관리",work:"",guest:""},
+  {ep:"EP.50",title:"[더 글로리]",date:"2023-03-15",cat:"문화/예술",summary:"넷플릭스 드라마",work:"더 글로리",guest:""},
+  {ep:"EP.49",title:"여성의 날 특집 : [타르]",date:"2023-03-08",cat:"문화/예술",summary:"영화 타르",work:"타르",guest:""},
+  {ep:"EP.48",title:"멋과 뽐 - 어떻게 입을 것인가",date:"2023-03-01",cat:"라이프스타일",summary:"패션·스타일",work:"",guest:""},
+  {ep:"EP.47",title:"[여둘 고전 클럽] 사랑은 비를 타고",date:"2023-02-22",cat:"문화/예술",summary:"고전 영화",work:"사랑은 비를 타고",guest:""},
+  {ep:"EP.46",title:"독서의 기술",date:"2023-02-13",cat:"독서/문학",summary:"읽기의 방법",work:"",guest:""},
+  {ep:"EP.45",title:"렛츠 겟 피지컬! (피지컬 100)",date:"2023-02-06",cat:"건강/운동",summary:"신체와 도전",work:"피지컬 100",guest:""},
+  {ep:"EP.44",title:"선택과 집중",date:"2023-01-30",cat:"자기계발",summary:"거절의 용기",work:"",guest:""},
+  {ep:"EP.43",title:"겨울한담",date:"2023-01-23",cat:"라이프스타일",summary:"겨울 일상",work:"",guest:""},
+  {ep:"EP.42",title:"슬램덩크의 모든 것",date:"2023-01-18",cat:"문화/예술",summary:"슬램덩크 영화",work:"더 퍼스트 슬램덩크",guest:""},
+  {ep:"EP.41",title:"자화자찬, 경거망동!",date:"2023-01-09",cat:"자기계발",summary:"자유와 용기",work:"",guest:""},
+  {ep:"EP.40",title:"새해에는 잠을 잘 잡시다",date:"2023-01-02",cat:"건강/운동",summary:"수면의 중요성",work:"",guest:""},
+  {ep:"EP.39",title:"연말결산 - 여둘톡 원년",date:"2022-12-28",cat:"기타",summary:"첫 해 결산",work:"",guest:""},
+  {ep:"EP.38",title:"정서경 작가 인터뷰",date:"2022-12-21",cat:"독서/문학",summary:"올해의 인물",work:"정서경 작가 작품들",guest:"정서경"},
+  {ep:"EP.37",title:"고민사연 3탄",date:"2022-12-14",cat:"관계/소통",summary:"연결과 지지",work:"",guest:""},
+  {ep:"EP.36",title:"여자는 풍채",date:"2022-12-07",cat:"자기계발",summary:"여성의 기상",work:"",guest:""},
+  {ep:"EP.35",title:"우리가 화낼 줄을 모르나",date:"2022-11-30",cat:"관계/소통",summary:"분노 표현",work:"",guest:""},
+  {ep:"EP.34",title:"좋아하는 일을 하고 있나요?",date:"2022-11-23",cat:"자기계발",summary:"일의 의미",work:"",guest:""},
+  {ep:"EP.33",title:"우리에게 온기를 주는 것들",date:"2022-11-16",cat:"라이프스타일",summary:"따뜻한 것들",work:"",guest:""},
+  {ep:"EP.32",title:"부자로 사는 법",date:"2022-11-09",cat:"자기계발",summary:"부자의 마인드",work:"",guest:""},
+  {ep:"EP.31",title:"에브리씽 에브리웨어 올 앳 원스",date:"2022-11-02",cat:"문화/예술",summary:"영화 감상",work:"에브리씽 에브리웨어",guest:""},
+  {ep:"EP.30",title:"MBTI가 뭐냐고 물으신다면",date:"2022-10-26",cat:"라이프스타일",summary:"MBTI 대화",work:"",guest:""},
+  {ep:"EP.29",title:"가을 한담 + 전국노래자랑",date:"2022-10-19",cat:"라이프스타일",summary:"가을 + 전국노래자랑",work:"전국노래자랑",guest:""},
+  {ep:"EP.28",title:"[작은 아씨들]과 아주 큰 돈",date:"2022-10-12",cat:"문화/예술",summary:"드라마 리뷰",work:"작은 아씨들",guest:""},
+  {ep:"EP.27",title:"반년 특집! 여둘톡 이펙트",date:"2022-10-05",cat:"기타",summary:"6개월 회고",work:"",guest:""},
+  {ep:"EP.26",title:"친구 사귀는 법",date:"2022-09-28",cat:"관계/소통",summary:"어른의 우정",work:"",guest:""},
+  {ep:"EP.25",title:"[더 크라운] 그리고 여왕",date:"2022-09-21",cat:"문화/예술",summary:"넷플릭스 드라마",work:"더 크라운",guest:""},
+  {ep:"EP.24",title:"추석 특집 - 불효자는 놉니",date:"2022-09-14",cat:"라이프스타일",summary:"명절 이야기",work:"",guest:""},
+  {ep:"EP.23",title:"고민사연 2탄",date:"2022-09-07",cat:"관계/소통",summary:"고민 상담",work:"",guest:""},
+  {ep:"EP.22",title:"싸움의 기술",date:"2022-08-31",cat:"관계/소통",summary:"건강한 갈등",work:"",guest:""},
+  {ep:"EP.21",title:"이상하고 멋진 변호사 우영우",date:"2022-08-24",cat:"문화/예술",summary:"드라마 리뷰",work:"이상한 변호사 우영우",guest:""},
+  {ep:"EP.20",title:"죽음이 삶을 찾아올 때",date:"2022-08-17",cat:"라이프스타일",summary:"삶과 이별",work:"",guest:""},
+  {ep:"EP.19",title:"전국 사투리 대잔치",date:"2022-08-10",cat:"관계/소통",summary:"사투리 제보 대잔치",work:"",guest:""},
+  {ep:"EP.18",title:"즐거운 음악 생활 (2부)",date:"2022-08-03",cat:"음악",summary:"음악 취미",work:"",guest:""},
+  {ep:"EP.17",title:"즐거운 음악 생활 (1부)",date:"2022-07-27",cat:"음악",summary:"사이버 오케스트라",work:"",guest:""},
+  {ep:"EP.16",title:"청중 앞에서 떨지 않고 말하기",date:"2022-07-20",cat:"자기계발",summary:"발표 기술",work:"",guest:""},
+  {ep:"EP.15",title:"여름 한담",date:"2022-07-13",cat:"라이프스타일",summary:"여름 활력",work:"",guest:""},
+  {ep:"EP.14",title:"장롱 속 면허를 꺼내라",date:"2022-07-06",cat:"라이프스타일",summary:"운전과 자립",work:"",guest:""},
+  {ep:"EP.13",title:"이옥선 작가 첫 출연",date:"2022-10-20",cat:"독서/문학",summary:"빅토리 노트 저자",work:"빅토리 노트",guest:"이옥선"},
+  {ep:"EP.12",title:"30년째 생리중이라니",date:"2022-06-22",cat:"건강/운동",summary:"여성 건강",work:"메이의 새빨간 비밀",guest:""},
+  {ep:"EP.11",title:"재미로 하는 공부",date:"2022-06-15",cat:"자기계발",summary:"평생 학습",work:"",guest:""},
+  {ep:"EP.10",title:"좋은 대화란 어떤 것일까?",date:"2022-06-08",cat:"관계/소통",summary:"대화의 비결",work:"",guest:""},
+  {ep:"EP.9",title:"[퀸즐랜드 자매로드] 출간",date:"2022-06-01",cat:"독서/문학",summary:"두 번째 책 출간",work:"퀸즐랜드 자매로드",guest:""},
+  {ep:"EP.8",title:"부산 여행",date:"2022-05-25",cat:"라이프스타일",summary:"부산 여행기",work:"",guest:""},
+  {ep:"EP.7",title:"호프마당 사장님의 인생 역정",date:"2022-05-18",cat:"라이프스타일",summary:"인생 인터뷰",work:"",guest:"호프마당 사장님"},
+  {ep:"EP.6",title:"고민사연 + 톡토로쉽",date:"2022-05-11",cat:"관계/소통",summary:"팬덤 시작",work:"",guest:""},
+  {ep:"EP.5",title:"책 [H마트에서 울다]",date:"2022-05-04",cat:"독서/문학",summary:"K-food와 모녀",work:"H마트에서 울다",guest:""},
+  {ep:"EP.4",title:"투애니원이 돌아왔다",date:"2022-04-27",cat:"음악",summary:"2NE1 코첼라",work:"",guest:""},
+  {ep:"EP.3",title:"썸머 오브 소울",date:"2022-04-20",cat:"문화/예술",summary:"다큐멘터리",work:"썸머 오브 소울",guest:""},
+  {ep:"EP.2",title:"40대의 인생도 꽤 괜찮아",date:"2022-04-13",cat:"라이프스타일",summary:"40대의 삶",work:"",guest:""},
+  {ep:"EP.1",title:"조립식 가족, 여기가 원조",date:"2022-04-06",cat:"라이프스타일",summary:"여둘톡 첫 에피소드",work:"",guest:""}
+];
+
+// ─── Sidebar Navigation ───
+const navLinks = document.querySelectorAll('.sidebar nav a');
+function setActiveNav() {
+  const sections = document.querySelectorAll('.section, .page-header');
+  let current = '';
+  sections.forEach(s => {
+    if (s.getBoundingClientRect().top <= 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}
+window.addEventListener('scroll', setActiveNav);
+
+navLinks.forEach(a => {
+  a.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('open');
+  });
+});
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ─── Stacked Bar Chart ───
+(function() {
+  const cats = ['라이프스타일','자기계발','관계/소통','문화/예술','음식/요리','시사/사회','독서/문학','건강/운동'];
+  const colors = ['#E8735A','#D4A843','#5B9A6F','#6B8EC4','#C47A5A','#8B7EC4','#4AADAD','#C45B8A'];
+  const quarters = ['24Q3','24Q4','25Q1','25Q2','25Q3','25Q4','26Q1'];
+  const data = {
+    '라이프스타일':[5,4,5,2,6,7,3],
+    '자기계발':[2,2,5,2,2,2,1],
+    '관계/소통':[3,2,2,0,3,2,0],
+    '문화/예술':[1,2,1,0,2,4,2],
+    '음식/요리':[0,2,1,0,3,1,2],
+    '시사/사회':[1,4,1,1,1,0,0],
+    '독서/문학':[2,1,0,1,0,0,3],
+    '건강/운동':[2,0,0,1,0,0,1]
+  };
+
+  const totals = quarters.map((_,qi) => cats.reduce((s,c) => s + data[c][qi], 0));
+  const maxTotal = Math.max(...totals);
+  const maxH = 200;
+
+  const container = document.getElementById('stackChart');
+  quarters.forEach((q, qi) => {
+    const col = document.createElement('div');
+    col.className = 'stack-col';
+
+    const totalEl = document.createElement('div');
+    totalEl.className = 'stack-total';
+    totalEl.textContent = totals[qi];
+    col.appendChild(totalEl);
+
+    const barGroup = document.createElement('div');
+    barGroup.className = 'stack-bar-group';
+
+    cats.forEach((c, ci) => {
+      const v = data[c][qi];
+      if (v > 0) {
+        const seg = document.createElement('div');
+        seg.className = 'stack-seg';
+        seg.style.height = (v / maxTotal * maxH) + 'px';
+        seg.style.background = colors[ci];
+        seg.title = c + ': ' + v;
+        barGroup.appendChild(seg);
+      }
+    });
+
+    col.appendChild(barGroup);
+
+    const label = document.createElement('div');
+    label.className = 'stack-label';
+    label.textContent = q;
+    col.appendChild(label);
+
+    container.appendChild(col);
+  });
+
+  // Legend
+  const legend = document.getElementById('stackLegend');
+  cats.forEach((c, ci) => {
+    const item = document.createElement('div');
+    item.className = 'stack-legend-item';
+    item.innerHTML = '<div class="stack-legend-dot" style="background:' + colors[ci] + '"></div>' + c;
+    legend.appendChild(item);
+  });
+})();
+
+// ─── SVG Donut Helper ───
+function drawDonut(svgId, legendId, data, colors) {
+  const svg = document.getElementById(svgId);
+  const legend = document.getElementById(legendId);
+  const cx = 90, cy = 90, r = 70, stroke = 28;
+  const total = data.reduce((s, d) => s + d.value, 0);
+  const circumference = 2 * Math.PI * r;
+  let offset = 0;
+
+  data.forEach((d, i) => {
+    const pct = d.value / total;
+    const dashLen = pct * circumference;
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', cx);
+    circle.setAttribute('cy', cy);
+    circle.setAttribute('r', r);
+    circle.setAttribute('fill', 'none');
+    circle.setAttribute('stroke', colors[i]);
+    circle.setAttribute('stroke-width', stroke);
+    circle.setAttribute('stroke-dasharray', dashLen + ' ' + (circumference - dashLen));
+    circle.setAttribute('stroke-dashoffset', -offset);
+    circle.setAttribute('transform', 'rotate(-90 ' + cx + ' ' + cy + ')');
+    svg.appendChild(circle);
+    offset += dashLen;
+
+    // Legend item
+    const item = document.createElement('div');
+    item.className = 'donut-legend-item';
+    item.innerHTML = '<div class="donut-legend-dot" style="background:' + colors[i] + '"></div>' +
+      '<span>' + d.label + '</span>' +
+      '<span class="donut-legend-val">' + d.value + ' <small style="font-weight:300;font-family:Noto Sans KR">(' + Math.round(pct * 100) + '%)</small></span>';
+    legend.appendChild(item);
+  });
+
+  // Center text
+  const text1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  text1.setAttribute('x', cx);
+  text1.setAttribute('y', cy - 4);
+  text1.setAttribute('text-anchor', 'middle');
+  text1.setAttribute('font-family', 'Playfair Display, serif');
+  text1.setAttribute('font-size', '28');
+  text1.setAttribute('font-weight', '900');
+  text1.setAttribute('fill', '#2D2D2D');
+  text1.textContent = total;
+  svg.appendChild(text1);
+
+  const text2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  text2.setAttribute('x', cx);
+  text2.setAttribute('y', cy + 18);
+  text2.setAttribute('text-anchor', 'middle');
+  text2.setAttribute('font-family', 'Noto Sans KR, sans-serif');
+  text2.setAttribute('font-size', '11');
+  text2.setAttribute('fill', '#8A8580');
+  text2.textContent = 'episodes';
+  svg.appendChild(text2);
+}
+
+// Duration Donut
+drawDonut('durationDonut', 'durationLegend', [
+  {label:'60~90분', value:35},
+  {label:'90~120분', value:31},
+  {label:'120분+', value:12},
+  {label:'30~60분', value:2},
+  {label:'~30분', value:1}
+], ['#E8735A','#D4A843','#C45B8A','#5B9A6F','#6B8EC4']);
+
+// Guest Donut
+drawDonut('guestDonut', 'guestLegend', [
+  {label:'비게스트', value:167},
+  {label:'게스트 출연', value:14}
+], ['#E8E3DB','#E8735A']);
+
+// ─── Episode Table ───
+function renderTable(data) {
+  const body = document.getElementById('epBody');
+  body.innerHTML = '';
+  data.forEach(e => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="ep-num">' + e.ep + '</td>' +
+      '<td><strong>' + e.title + '</strong></td>' +
+      '<td style="white-space:nowrap;font-size:12px;color:var(--text-muted)">' + e.date + '</td>' +
+      '<td><span class="tag tag-coral">' + e.cat + '</span></td>' +
+      '<td style="font-size:12px;color:var(--charcoal-light)">' + e.summary + '</td>' +
+      '<td style="font-size:12px">' + (e.work ? '<span class="tag">' + e.work + '</span>' : '') + '</td>' +
+      '<td style="font-size:12px">' + (e.guest ? '<strong>' + e.guest + '</strong>' : '') + '</td>';
+    body.appendChild(tr);
+  });
+  document.getElementById('resultCount').textContent = data.length + '개 에피소드';
+}
+
+function filterEpisodes() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('categoryFilter').value;
+  const filtered = episodes.filter(e => {
+    const matchCat = !cat || e.cat === cat;
+    const matchQ = !q || (e.ep + e.title + e.summary + e.work + e.guest + e.cat).toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  renderTable(filtered);
+}
+
+document.getElementById('searchInput').addEventListener('input', filterEpisodes);
+document.getElementById('categoryFilter').addEventListener('change', filterEpisodes);
+
+renderTable(episodes);
+</script>
+</body>
+</html>
