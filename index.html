@@ -764,7 +764,7 @@ body {
 <section class="section" id="sec-quarter">
   <div class="section-title">분기별 추이</div>
   <div class="card">
-    <div class="card-title">카테고리별 분기 추이 (스택 바 차트)</div>
+    <div class="card-title">카테고리별 반기 추이 (스택 바 차트, 2022~2026)</div>
     <div class="stack-chart">
       <div class="stack-chart-inner" id="stackChart"></div>
     </div>
@@ -778,7 +778,7 @@ body {
   <div class="two-col">
     <!-- Donut: Duration Distribution -->
     <div class="card">
-      <div class="card-title">길이 분포</div>
+      <div class="card-title">길이 분포 <span style="font-size:12px;color:var(--text-muted);font-weight:300;">(104개 확인 / 78개 미확인)</span></div>
       <div class="donut-container">
         <svg class="donut-svg" viewBox="0 0 180 180" id="durationDonut"></svg>
         <div class="donut-legend" id="durationLegend"></div>
@@ -1264,21 +1264,24 @@ function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('open');
 }
 
-// ─── Stacked Bar Chart ───
+// ─── Stacked Bar Chart (전체 기간 동적 집계) ───
 (function() {
   const cats = ['라이프스타일','자기계발','관계/소통','문화/예술','음식/요리','시사/사회','독서/문학','건강/운동'];
   const colors = ['#E8735A','#D4A843','#5B9A6F','#6B8EC4','#C47A5A','#8B7EC4','#4AADAD','#C45B8A'];
-  const quarters = ['24Q3','24Q4','25Q1','25Q2','25Q3','25Q4','26Q1'];
-  const data = {
-    '라이프스타일':[5,4,5,2,6,7,3],
-    '자기계발':[2,2,5,2,2,2,1],
-    '관계/소통':[3,2,2,0,3,2,0],
-    '문화/예술':[1,2,1,0,2,4,2],
-    '음식/요리':[0,2,1,0,3,1,2],
-    '시사/사회':[1,4,1,1,1,0,0],
-    '독서/문학':[2,1,0,1,0,0,3],
-    '건강/운동':[2,0,0,1,0,0,1]
-  };
+  const quarters = ['22H1','22H2','23H1','23H2','24H1','24H2','25H1','25H2','26H1'];
+  function getPeriod(ds) {
+    var d = new Date(ds), y = String(d.getFullYear()).slice(2);
+    return y + (d.getMonth() < 6 ? 'H1' : 'H2');
+  }
+  var data = {};
+  cats.forEach(function(c) { data[c] = new Array(quarters.length).fill(0); });
+  episodes.forEach(function(ep) {
+    var p = getPeriod(ep.date), pi = quarters.indexOf(p);
+    if (pi === -1) return;
+    cats.forEach(function(c, ci) {
+      if (ep.cat && ep.cat.indexOf(c) !== -1) data[c][pi]++;
+    });
+  });
 
   const totals = quarters.map((_,qi) => cats.reduce((s,c) => s + data[c][qi], 0));
   const maxTotal = Math.max(...totals);
@@ -1386,14 +1389,15 @@ function drawDonut(svgId, legendId, data, colors) {
   svg.appendChild(text2);
 }
 
-// Duration Donut
+// Duration Donut (104개 길이 확인 + 78개 미확인)
 drawDonut('durationDonut', 'durationLegend', [
-  {label:'60~90분', value:35},
-  {label:'90~120분', value:31},
-  {label:'120분+', value:12},
-  {label:'30~60분', value:2},
-  {label:'~30분', value:1}
-], ['#E8735A','#D4A843','#C45B8A','#5B9A6F','#6B8EC4']);
+  {label:'90~120분', value:43},
+  {label:'60~90분', value:42},
+  {label:'120분+', value:15},
+  {label:'30~60분', value:3},
+  {label:'~30분', value:1},
+  {label:'미확인', value:78}
+], ['#D4A843','#E8735A','#C45B8A','#5B9A6F','#6B8EC4','#E8E3DB']);
 
 // Guest Donut
 drawDonut('guestDonut', 'guestLegend', [
